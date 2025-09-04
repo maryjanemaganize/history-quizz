@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>แบบทดสอบหลังเรียน: ประวัติศาสตร์ไทย (7 หัวข้อ)</title>
+  <style>
+    :root{
+      --bg:#f7f7fb;--card:#ffffff;--text:#111827;--muted:#6b7280;--accent:#2563eb;--ok:#16a34a;--bad:#dc2626;--border:#e5e7eb
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,TH Sarabun New,Noto Sans Thai,sans-serif;background:var(--bg);color:var(--text)}
+    .container{max-width:980px;margin:28px auto;padding:0 16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+    header{padding:22px 22px 10px}
+    header h1{margin:0 0 4px;font-size:clamp(20px,3.6vw,30px)}
+    header p{margin:0;color:var(--muted)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px 22px}
+    .controls select,.controls button,.controls input[type="number"]{border-radius:12px;border:1px solid var(--border);background:#fff;padding:10px 14px;cursor:pointer;font-weight:600}
+    .controls button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .controls .pill{padding:8px 12px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#374151;font-weight:600}
+    .progress{padding:0 22px 6px}
+    .bar{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+    .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#22c55e);transition:width .3s ease}
+    .quiz{padding:6px 22px 22px}
+    .qcard{border:1px solid var(--border);border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+    .q-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .q-title{font-size:18px;font-weight:700}
+    .q-meta{color:var(--muted);font-size:14px}
+    .options{display:grid;gap:10px;margin-top:10px}
+    .opt{border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start;background:#fff}
+    .opt.correct{border-color:#86efac;background:#f0fdf4}
+    .opt.wrong{border-color:#fecaca;background:#fff1f2}
+    .explain{margin-top:8px;font-size:14px;color:#065f46;display:none}
+    .explain.show{display:block}
+    .footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:8px 22px 22px}
+    .stats{padding:0 22px 16px;color:#374151}
+    .hidden{display:none}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#f3f4f6;color:#374151;font-size:12px;margin-left:6px}
+    .score-ok{color:var(--ok);font-weight:800}
+    .score-bad{color:var(--bad);font-weight:800}
+    @media print{body{background:#fff}.controls,.footer,.progress{display:none}.qcard{page-break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <h1>แบบทดสอบหลังเรียน: ประวัติศาสตร์ไทย (7 หัวข้อ)</h1>
+        <p>เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว — ครอบคลุม 7 หัวข้อ: กำเนิดชาติไทย, สุโขทัย, อยุธยา, ธนบุรี, รัตนโกสินทร์, 2475, ประวัติศาสตร์ท้องถิ่น</p>
+      </header>
+      <div class="controls">
+        <label>
+          หัวข้อ:
+          <select id="topicFilter" aria-label="กรองตามหัวข้อ">
+            <option value="all">ทั้งหมด</option>
+            <option value="กำเนิดชาติไทย">กำเนิดชาติไทย</option>
+            <option value="สุโขทัย">อาณาจักรสุโขทัย</option>
+            <option value="อยุธยา">อาณาจักรอยุธยา</option>
+            <option value="ธนบุรี">กรุงธนบุรี</option>
+            <option value="รัตนโกสินทร์">กรุงรัตนโกสินทร์</option>
+            <option value="2475">การเปลี่ยนแปลงการปกครอง พ.ศ. 2475</option>
+            <option value="ท้องถิ่น">ประวัติศาสตร์ท้องถิ่น</option>
+          </select>
+        </label>
+        <button id="shuffleBtn" title="สุ่มลำดับคำถาม">สุ่มคำถาม</button>
+        <button id="resetBtn" title="ล้างคำตอบ">รีเซ็ต</button>
+        <button id="showAnsBtn" title="แสดง/ซ่อน เฉลย">สลับเฉลย</button>
+        <span class="pill" id="counter">ตอบ 0/0</span>
+        <span class="pill" id="scorepill">คะแนน: 0</span>
+        <button class="primary" id="submitBtn">ตรวจคำตอบ</button>
+        <button id="printBtn" title="พิมพ์หรือบันทึกเป็น PDF">พิมพ์/บันทึก</button>
+      </div>
+      <div class="progress">
+        <div class="bar"><div id="barfill"></div></div>
+      </div>
+      <div class="stats" id="stats">เลือกหัวข้อเพื่อเริ่มทำแบบทดสอบ หรือทำทั้งหมดได้เลย</div>
+      <div class="quiz" id="quiz"></div>
+      <div class="footer">
+        <small>© แผงสื่อการสอน — ใช้งานในห้องเรียนได้ทันที</small>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const QUESTIONS = [
+    // สัปดาห์ที่ 1 : กำเนิดชาติไทย (2 ข้อ)
+    {id:1, topic:"กำเนิดชาติไทย", text:"นักวิชาการส่วนใหญ่เชื่อว่าชนชาติไทยมีถิ่นกำเนิดดั้งเดิมอยู่บริเวณใด", opts:["จีนตอนใต้","ทิเบต","อินเดีย","อินโดนีเซีย"], ans:0, exp:"ส่วนใหญ่ชี้ไปที่จีนตอนใต้ ลุ่มน้ำแยงซีเกียงตอนล่าง-ตอนใต้"},
+    {id:2, topic:"กำเนิดชาติไทย", text:"หลักฐานใดที่ใช้ศึกษาความเป็นมาของชนชาติไทยได้ดีที่สุด", opts:["ตำนาน","โบราณวัตถุ","คำบอกเล่า","เพลงพื้นบ้าน"], ans:1, exp:"หลักฐานทางโบราณคดีและโบราณวัตถุมีความน่าเชื่อถือสูงกว่าตำนาน"},
+
+    // สัปดาห์ที่ 2 : สุโขทัย (3 ข้อ)
+    {id:3, topic:"สุโขทัย", text:"ระบบการปกครองสมัยสุโขทัยใช้ลักษณะใด", opts:["สมบูรณาญาสิทธิราชย์","พ่อปกครองลูก","ศักดินา","ประชาธิปไตย"], ans:1, exp:"กษัตริย์ดูแลทุกข์สุขราษฎร เปรียบเสมือนบิดา"},
+    {id:4, topic:"สุโขทัย", text:"\"ในน้ำมีปลา ในนามีข้าว\" สะท้อนลักษณะใดของสังคมสุโขทัย", opts:["เศรษฐกิจพอเพียง","ความอุดมสมบูรณ์","การค้ากับต่างประเทศ","การศึกษา"], ans:1, exp:"สะท้อนเศรษฐกิจเกษตรที่อุดมสมบูรณ์"},
+    {id:5, topic:"สุโขทัย", text:"ผู้ที่คิดค้นลายสือไทย คือใคร", opts:["พ่อขุนศรีอินทราทิตย์","พ่อขุนรามคำแหง","สมเด็จพระนเรศวร","สมเด็จพระนารายณ์"], ans:1, exp:"พ่อขุนรามคำแหงทรงประดิษฐ์ลายสือไทย พ.ศ. 1826"},
+
+    // สัปดาห์ที่ 3 : อยุธยา (3 ข้อ)
+    {id:6, topic:"อยุธยา", text:"อาณาจักรอยุธยาสถาปนาขึ้นเมื่อ พ.ศ. ใด", opts:["1781","1893","1895","1991"], ans:1, exp:"สมเด็จพระรามาธิบดีที่ 1 สถาปนากรุงศรีอยุธยา พ.ศ. 1893"},
+    {id:7, topic:"อยุธยา", text:"การปกครองสมัยอยุธยามีลักษณะสำคัญคือ", opts:["ระบบพ่อปกครองลูก","สมบูรณาญาสิทธิราชย์และศักดินา","ประชาธิปไตย","เทวราชาและพุทธราชา"], ans:1, exp:"รวมศูนย์อำนาจและมีระบบศักดินา จตุสดมภ์"},
+    {id:8, topic:"อยุธยา", text:"สงครามยุทธหัตถีเกิดขึ้นในรัชสมัยใด", opts:["สมเด็จพระนเรศวร","สมเด็จพระมหาจักรพรรดิ","สมเด็จพระเอกาทศรถ","สมเด็จพระนารายณ์"], ans:0, exp:"ยุทธหัตถี พ.ศ. 2135 เป็นชัยชนะสำคัญของพระนเรศวร"},
+
+    // สัปดาห์ที่ 4 : ธนบุรี (2 ข้อ)
+    {id:9, topic:"ธนบุรี", text:"ผู้สถาปนากรุงธนบุรีคือใคร", opts:["สมเด็จพระนเรศวร","สมเด็จพระเจ้าตากสินมหาราช","สมเด็จพระมหาธรรมราชา","รัชกาลที่ 1"], ans:1, exp:"ทรงกู้เอกราชและตั้งราชธานีที่ธนบุรี"},
+    {id:10, topic:"ธนบุรี", text:"เหตุผลที่เลือกกรุงธนบุรีเป็นราชธานีใหม่คือข้อใด", opts:["พื้นที่เกษตรกว้างขวาง","ใกล้ทะเลและค้าขายสะดวก","อยู่กลางแผ่นดิน","มีป่าไม้มาก"], ans:1, exp:"ปากน้ำเจ้าพระยา เหมาะป้องกันและติดต่อค้าขาย"},
+
+    // สัปดาห์ที่ 5 : รัตนโกสินทร์ (3 ข้อ)
+    {id:11, topic:"รัตนโกสินทร์", text:"กรุงรัตนโกสินทร์สถาปนาขึ้นในรัชกาลใด", opts:["รัชกาลที่ 1","รัชกาลที่ 2","รัชกาลที่ 3","รัชกาลที่ 4"], ans:0, exp:"รัชกาลที่ 1 สถาปนา พ.ศ. 2325"},
+    {id:12, topic:"รัตนโกสินทร์", text:"สิ่งก่อสร้างสำคัญที่เป็นสัญลักษณ์ตอนต้นรัตนโกสินทร์คือ", opts:["พระที่นั่งอนันตสมาคม","พระบรมมหาราชวัง","พระปฐมเจดีย์","พระปรางค์วัดอรุณ"], ans:1, exp:"พระบรมมหาราชวังเป็นศูนย์กลางราชสำนักใหม่"},
+    {id:13, topic:"รัตนโกสินทร์", text:"การฟื้นฟูศิลปวัฒนธรรมครั้งใหญ่เกิดขึ้นในรัชสมัยใด", opts:["รัชกาลที่ 2","รัชกาลที่ 3","รัชกาลที่ 4","รัชกาลที่ 5"], ans:0, exp:"รัชกาลที่ 2 เด่นด้านวรรณคดี-นาฏศิลป์"},
+
+    // สัปดาห์ที่ 6 : 2475 (3 ข้อ)
+    {id:14, topic:"2475", text:"การเปลี่ยนแปลงการปกครอง พ.ศ. 2475 เกิดในรัชสมัยใด", opts:["รัชกาลที่ 5","รัชกาลที่ 6","รัชกาลที่ 7","รัชกาลที่ 8"], ans:2, exp:"พระบาทสมเด็จพระปกเกล้าเจ้าอยู่หัว (รัชกาลที่ 7)"},
+    {id:15, topic:"2475", text:"จุดมุ่งหมายสำคัญของคณะราษฎรคือ", opts:["ล้มเลิกพุทธศาสนา","เปลี่ยนเป็นประชาธิปไตย","ตั้งราชวงศ์ใหม่","ปกป้องดินแดนจากต่างชาติ"], ans:1, exp:"ยุติสมบูรณาญาสิทธิราชย์และจัดทำรัฐธรรมนูญ"},
+    {id:16, topic:"2475", text:"หลัง 2475 ประเทศไทยมีระบอบใด", opts:["ประชาธิปไตยอันมีพระมหากษัตริย์เป็นประมุข","สมบูรณาญาสิทธิราชย์","เผด็จการทหาร","คอมมิวนิสต์"], ans:0, exp:"มีรัฐธรรมนูญ พระมหากษัตริย์ทรงเป็นประมุข"},
+
+    // สัปดาห์ที่ 7 : ท้องถิ่น (4 ข้อ)
+    {id:17, topic:"ท้องถิ่น", text:"ความสำคัญของการเรียนประวัติศาสตร์ท้องถิ่นคือ", opts:["รู้เรื่องชาติอื่น","รู้จักชุมชนและเกิดความภาคภูมิใจ","ใช้สอบแข่งขันระดับชาติ","เป็นวิชาที่ง่าย"], ans:1, exp:"สร้างอัตลักษณ์และความผูกพันกับถิ่นฐาน"},
+    {id:18, topic:"ท้องถิ่น", text:"โบราณสถาน วัดวาอาราม จัดเป็นหลักฐานประเภทใด", opts:["ชั้นต้น (Primary)","ชั้นรอง (Secondary)","ตำนาน","คำบอกเล่า"], ans:0, exp:"เป็นหลักฐานชั้นต้นที่จับต้องได้"},
+    {id:19, topic:"ท้องถิ่น", text:"วิธีสืบค้นประวัติศาสตร์ท้องถิ่นที่เหมาะสมที่สุดคือ", opts:["อ่านจากอินเทอร์เน็ตเท่านั้น","สัมภาษณ์ผู้รู้และดูหลักฐานจริง","ฟังเพลงพื้นบ้าน","ดูละคร"], ans:1, exp:"ภาคสนามและปากคำผู้รู้ให้ข้อมูลตรง"},
+    {id:20, topic:"ท้องถิ่น", text:"ข้อใดเป็นตัวอย่างของการอนุรักษ์ประวัติศาสตร์ท้องถิ่น", opts:["สร้างห้างแทนโบราณสถาน","บูรณะวัดเก่าและจัดงานประเพณี","ทำลายเอกสารเก่า","ซื้อขายโบราณวัตถุ"], ans:1, exp:"การบูรณะและสืบสานประเพณีช่วยคงคุณค่า"}
+  ];
+
+  const quizEl = document.getElementById('quiz');
+  const topicFilter = document.getElementById('topicFilter');
+  const barfill = document.getElementById('barfill');
+  const counter = document.getElementById('counter');
+  const scorepill = document.getElementById('scorepill');
+  const stats = document.getElementById('stats');
+  let current = [...QUESTIONS];
+
+  function render(){
+    quizEl.innerHTML = '';
+    current.forEach((q, i)=>{
+      const card = document.createElement('div');
+      card.className = 'qcard';
+      card.dataset.qid = q.id;
+      card.innerHTML = `
+        <div class="q-head">
+          <div class="q-title">ข้อ ${i+1}. ${q.text}</div>
+          <div class="q-meta">หัวข้อ: ${q.topic}<span class="badge">${i+1}/${current.length}</span></div>
+        </div>
+        <div class="options">
+          ${q.opts.map((opt,idx)=>{
+            const name = `q-${q.id}`;
+            const id = `${name}-${idx}`;
+            return `
+            <label class="opt" for="${id}">
+              <input type="radio" name="${name}" id="${id}" value="${idx}"> 
+              <span>${String.fromCharCode(0x0E01 + idx)}. ${opt}</span>
+            </label>`
+          }).join('')}
+        </div>
+        <div class="explain" id="exp-${q.id}">เฉลย: ${String.fromCharCode(0x0E01 + q.ans)}. ${q.opts[q.ans]} — ${q.exp}</div>
+      `;
+      quizEl.appendChild(card);
+    });
+    updateUI();
+  }
+
+  function filterTopic(){
+    const t = topicFilter.value;
+    current = (t==='all') ? [...QUESTIONS] : QUESTIONS.filter(q=>q.topic===t);
+    render();
+  }
+
+  function shuffle(){
+    for(let i=current.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [current[i],current[j]]=[current[j],current[i]];
+    }
+    render();
+  }
+
+  function reset(){
+    document.querySelectorAll('input[type="radio"]').forEach(r=>{r.checked=false});
+    document.querySelectorAll('.opt').forEach(o=>o.classList.remove('correct','wrong'));
+    document.querySelectorAll('.explain').forEach(e=>e.classList.remove('show'));
+    scorepill.textContent = 'คะแนน: 0';
+    updateUI();
+  }
+
+  function submit(){
+    let score=0, answered=0;
+    current.forEach(q=>{
+      const checked = document.querySelector(`input[name="q-${q.id}"]:checked`);
+      const opts = document.querySelectorAll(`input[name="q-${q.id}"]`);
+      opts.forEach((el,idx)=>{
+        const wrapper = el.closest('.opt');
+        wrapper.classList.remove('correct','wrong');
+        if(idx===q.ans && checked && Number(checked.value)===q.ans){
+          wrapper.classList.add('correct');
+        }
+        if(checked && Number(checked.value)===idx){
+          answered++;
+          if(idx===q.ans){ score++; wrapper.classList.add('correct'); }
+          else{ wrapper.classList.add('wrong'); }
+        }
+      });
+      document.getElementById(`exp-${q.id}`).classList.add('show');
+    });
+    scorepill.textContent = `คะแนน: ${score}/${current.length}`;
+    updateUI();
+    // เลื่อนไปยังข้อแรกที่ตอบผิด (ถ้ามี)
+    const firstWrong = document.querySelector('.opt.wrong');
+    if(firstWrong) firstWrong.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  function updateUI(){
+    const total = current.length;
+    const answered = current.reduce((acc,q)=> acc + (document.querySelector(`input[name="q-${q.id}"]:checked`)?1:0), 0);
+    const pct = total? Math.round(answered/total*100) : 0;
+    barfill.style.width = pct + '%';
+    counter.textContent = `ตอบ ${answered}/${total}`;
+    stats.textContent = `กำลังทำหัวข้อ: ${topicFilter.options[topicFilter.selectedIndex].text} — ความคืบหน้า ${pct}%`;
+  }
+
+  function toggleAnswers(){
+    document.querySelectorAll('.explain').forEach(e=>e.classList.toggle('show'));
+  }
+
+  // Events
+  topicFilter.addEventListener('change', ()=>{ filterTopic(); });
+  document.getElementById('shuffleBtn').addEventListener('click', shuffle);
+  document.getElementById('resetBtn').addEventListener('click', reset);
+  document.getElementById('submitBtn').addEventListener('click', submit);
+  document.getElementById('showAnsBtn').addEventListener('click', toggleAnswers);
+  document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+  document.addEventListener('change', (e)=>{
+    if(e.target.matches('input[type="radio"]')) updateUI();
+  });
+
+  // initial render
+  render();
+  </script>
+</body>
+</html>
